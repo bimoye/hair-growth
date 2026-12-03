@@ -50,7 +50,7 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
 
   // Thick follicles, a little longer than stubby: a smooth capsule, base at y = 0.
   const radius = 0.1;
-  const length = 0.5;
+  const length = 0.62;
   const height = length + radius * 2;
   const geometry = new CapsuleGeometry(radius, length, 5, small ? 10 : 14);
   geometry.translate(0, height / 2, 0);
@@ -166,11 +166,12 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
   const lookTarget = new Vector2();
   const plane = new Plane(new Vector3(0, 1, 0), -height * 0.5);
   const hit = new Vector3();
+  let scrollEase = 0;
   const pointer = { x: 0, z: 0, tx: 0, tz: 0, vx: 0, vz: 0, active: false, seen: false, amt: 0 };
 
   function onPointer(e) {
     const rect = renderer.domElement.getBoundingClientRect();
-    if (e.clientY < rect.top || e.clientY > rect.bottom) return;
+    if (e.target.closest && e.target.closest('.nav, .search-results')) return;
     ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     lookTarget.copy(ndc);
     raycaster.setFromCamera(ndc, camera);
@@ -254,8 +255,12 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
     // The camera drifts a little toward the pointer, like leaning in.
     look.x += (lookTarget.x - look.x) * Math.min(1, dt * 2.5);
     look.y += (lookTarget.y - look.y) * Math.min(1, dt * 2.5);
-    camera.position.set(camBase.x + look.x * 0.45, camBase.y + look.y * 0.2, camBase.z);
-    camLook.set(target.x + look.x * 0.25, target.y, target.z - look.y * 0.2);
+    // As the page scrolls, the camera glides forward and lower over the field.
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const prog = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    scrollEase += (prog - scrollEase) * Math.min(1, dt * 3);
+    camera.position.set(camBase.x + look.x * 0.45, camBase.y + look.y * 0.2 - scrollEase * 1.4, camBase.z - scrollEase * 3.2);
+    camLook.set(target.x + look.x * 0.25, target.y, target.z - look.y * 0.2 - scrollEase * 3.6);
     camera.lookAt(camLook);
   }
 
