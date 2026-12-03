@@ -1,5 +1,7 @@
 # Follicle: how hair grows
 
+Live: https://hair-growth-eight.vercel.app
+
 A one-page educational site about hair growth. The centrepiece is an interactive 3D field of thick, stubby blue follicles (Three.js, one instanced mesh with spring physics in a custom shader). Follicles near the pointer bend away, then settle back.
 
 Covers the growth cycle (anagen, catagen, telogen, exogen), growth rate, what affects growth, common types of hair loss, and myths versus facts. Every claim is cited to the AAFP, the American Academy of Dermatology, DermNet, Cleveland Clinic or a peer-reviewed paper, listed on the page.
