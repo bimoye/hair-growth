@@ -1,0 +1,31 @@
+[
+ {
+  "shape": "marquee-hero",
+  "theme": "refract",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "banner",
+  "nav": "floating pill",
+  "footer": "letter close",
+  "imagery": "generated 3D field",
+  "photos": [],
+  "entry": "hero head + field",
+  "fingerprint": "hair-field-banner",
+  "sections": [
+   "hero",
+   "lanes",
+   "figure",
+   "factors grid",
+   "rows",
+   "myth table",
+   "sources+disclaimer",
+   "footer"
+  ],
+  "signature": "stubby blue follicle field parting under the pointer",
+  "waived": [
+   "58"
+  ],
+  "prompt": "educational hair growth site with 3D hair field",
+  "date": "2026-12-03",
+  "mode": "build"
+ }
+]
