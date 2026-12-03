@@ -2,7 +2,7 @@
 
 Live: https://hair-growth-eight.vercel.app
 
-A one-page educational site about hair growth. The centrepiece is an interactive 3D field of thick, stubby blue follicles (Three.js, one instanced mesh with spring physics in a custom shader). Follicles near the pointer bend away, then settle back.
+A one-page educational site about hair growth. The centrepiece is an interactive 3D field of thick, stubby blue follicles (Three.js, one instanced mesh with spring physics in a custom shader). The field fills the first screen; follicles near the pointer bend away and glow, then settle back, while a slow wave rolls across the field.
 
 Covers the growth cycle (anagen, catagen, telogen, exogen), growth rate, what affects growth, common types of hair loss, and myths versus facts. Every claim is cited to the AAFP, the American Academy of Dermatology, DermNet, Cleveland Clinic or a peer-reviewed paper, listed on the page.
 

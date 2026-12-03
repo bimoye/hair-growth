@@ -5,14 +5,26 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Smooth scrolling, eased; native scrolling when motion is reduced.
 if (!reduced) {
-  const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: { offset: -88 } });
+  const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, anchors: { offset: -88 } });
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
+
+  // The hero copy eases up and out as you scroll past the field.
+  const heroEl = document.getElementById('hero');
+  if (heroEl) {
+    lenis.on('scroll', ({ scroll }) => {
+      const p = Math.min(1, Math.max(0, scroll / (heroEl.offsetHeight * 0.7)));
+      heroEl.style.setProperty('--hero-p', p.toFixed(3));
+    });
+  }
 }
 
 const field = document.getElementById('field');
 // Three.js loads after the page text, so the words never wait on WebGL.
-if (field) import('./hairfield.js').then(({ createHairField }) => createHairField(field, { reducedMotion: reduced }));
+if (field) {
+  import('./hairfield.js').then(({ createHairField }) =>
+    createHairField(field, { reducedMotion: reduced, eventTarget: document.getElementById('hero') || field }));
+}
 
 // One reveal: section heads fade up once. Visible by default without JS or with reduced motion.
 if (!reduced && 'IntersectionObserver' in window) {
