@@ -1,6 +1,8 @@
 // One source for every hair type: the strand's shape, the colours and the words.
 // The 3D field, the loading screen, the type chart and the page text all read from here.
 
+import { shop, shopNote } from './shop.js';
+
 const s = (...n) => `<sup>${n.map((x) => `<a href="#src-${x}" aria-label="Source ${x}">${x}</a>`).join(', ')}</sup>`;
 
 // kind: how the strand moves. turns: bends from root to tip. amp: how wide. len: height. thick: strand radius.
@@ -128,6 +130,9 @@ export function content(id) {
     'type-root': f.root,
     'care-title': `What ${A(id)} hair needs`,
     care: f.care.map(row).join(''),
+    'shop-title': `Worth having for ${A(id)} hair`,
+    shop: shop(id[0]),
+    'shop-note': shopNote,
     'rate-title': f.rate[0],
     'rate-text': f.rate[1],
     traction: f.traction,

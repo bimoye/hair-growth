@@ -1,0 +1,13 @@
+// Product picks. Paste an Amazon Associates ID here (it looks like follicle-20) and every link starts earning, and the
+// required disclosure appears by itself. While it is empty these are ordinary links.
+export const AMAZON_ID = '';
+
+// Only kinds of product the page's own sources recommend for that hair. Each one says why.
+const SHOP = {
+  1: [['Lightweight conditioner', 'Keeps ends soft without weighing straight hair down.', 'lightweight conditioner fine straight hair'], ['Shampoo for oily hair', 'Straight hair shows oil first, so a daily wash may suit you.', 'shampoo for oily hair'], ['Wide-tooth comb', 'Easier on delicate wet hair than a brush.', 'wide tooth comb'], ['Heat protectant', 'Put it on before any hot tool.', 'heat protectant spray']],
+  2: [['Light leave-in conditioner', 'Moisture that lets waves keep their bounce.', 'light leave in conditioner wavy hair'], ['Anti-frizz gel', 'Gives waves structure when the air is damp.', 'anti frizz gel wavy hair'], ['Wide-tooth comb', 'Use it instead of a brush while hair is wet.', 'wide tooth comb'], ['Soft cotton hair towel', 'Press water out instead of rubbing.', 'cotton t shirt hair towel']],
+  3: [['Thick conditioner', 'For the whole length, every wash.', 'thick moisturizing conditioner curly hair'], ['Leave-in conditioner or argan oil', 'Oil from your scalp struggles to reach the ends of a curl.', 'argan oil leave in conditioner curly hair'], ['Wide-tooth comb', 'For detangling wet, in sections.', 'wide tooth comb curly hair'], ['Shower cap', 'Keeps curls dry between washes.', 'large shower cap curly hair']],
+  4: [['Rich conditioner', 'Coat the ends well. They are the most fragile part.', 'moisturizing conditioner 4c hair'], ['Hot oil treatment', 'Twice a month adds moisture and stretch.', 'hot oil treatment natural hair'], ['Wide-tooth comb', 'For wet, conditioned hair, in sections.', 'wide tooth comb natural hair'], ['Heat protectant', 'Goes on wet hair before any heat.', 'heat protectant natural hair']],
+};
+export const shop = (family) => SHOP[family].map(([name, why, find]) => `<li><h3>${name}</h3><p>${why}</p><a href="https://www.amazon.com/s?k=${encodeURIComponent(find)}${AMAZON_ID ? `&tag=${AMAZON_ID}` : ''}" target="_blank" rel="${AMAZON_ID ? 'sponsored ' : ''}noopener" aria-label="See ${name.toLowerCase()} on Amazon">See options on Amazon</a></li>`).join('');
+export const shopNote = AMAZON_ID ? 'As an Amazon Associate I earn from qualifying purchases. It costs you nothing extra, and nobody pays to be picked.' : 'These open an Amazon search. Follicle is not paid to suggest anything, and any brand will do.';

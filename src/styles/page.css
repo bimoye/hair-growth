@@ -52,9 +52,9 @@
 body { background: var(--field-ground); }
 
 /* The field and its scrim sit fixed behind everything; the page scrolls over them. */
-.field { position: fixed; inset: 0; z-index: 0; background: var(--field-ground); }
+.field { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: 0; background: var(--field-ground); }
 .page-scrim {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--scrim);
+  position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; background: var(--scrim);
   opacity: calc(0.05 + var(--hero-p, 0) * 0.66); will-change: opacity;
 }
 main, .footer { position: relative; z-index: 1; }
@@ -257,6 +257,11 @@ sup a:hover { text-decoration: underline; }
 .factors li { display: grid; gap: var(--space-xs); align-content: start; padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
 .factors p { color: var(--color-ink-2); }
 
+/* Product picks: plain rows, no prices, because prices change */
+.shop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; }
+.shop li { display: grid; gap: var(--space-xs); align-content: start; padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); } .shop p { color: var(--color-ink-2); }
+.shop a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); justify-self: start; } .shop a:hover { color: var(--color-accent-hi); } .shop a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
 /* Hair loss */
 .losses { margin: 0; border-top: var(--rule-hair) solid var(--color-rule); }
 .loss { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
@@ -304,7 +309,7 @@ sup a:hover { text-decoration: underline; }
   .chart { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .lane { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
   .lane-share { justify-self: start; }
-  .factors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .factors, .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nav-links li:nth-child(n + 3) { display: none; }
 }
 @media (max-width: 40rem) {
@@ -318,7 +323,8 @@ sup a:hover { text-decoration: underline; }
   .nav { padding-left: var(--space-md); gap: var(--space-sm); }
   .search { max-width: none; }
   .search-kbd { display: none; }
-  .factors, .loss, .myth { grid-template-columns: minmax(0, 1fr); }
+  .factors, .loss, .myth, .shop { grid-template-columns: minmax(0, 1fr); }
+  .shop { gap: var(--space-md); }
   .strand { padding-top: var(--space-sm); gap: var(--space-2xs); } .strand svg { height: 92px; }
   .dock button { padding: 0; } .dock span { display: none; } .dock b { display: inline; }
   .loss, .myth { gap: var(--space-xs); }

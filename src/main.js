@@ -18,10 +18,13 @@ if (!reduced) {
   // The hero copy eases out and the page scrim deepens over the field as you read on.
   const heroEl = document.getElementById('hero');
   if (heroEl) {
-    const root = document.documentElement;
+    // set on the two things that use it, not the whole page, so phones do not restyle everything on every scroll step
+    const parts = [heroEl, document.querySelector('.page-scrim')];
+    let shown = '';
     lenis.on('scroll', ({ scroll }) => {
       const p = Math.min(1, Math.max(0, scroll / (heroEl.offsetHeight * 0.7)));
-      root.style.setProperty('--hero-p', p.toFixed(3));
+      const v = p.toFixed(2);
+      if (v !== shown) { shown = v; parts.forEach((el) => el.style.setProperty('--hero-p', v)); }
     });
   }
 }

@@ -14,7 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/styles/page.css">
+  <link rel="stylesheet" href="/extras.css">
   <script type="module" src="/src/main.js"></script>
+  <script defer src="/feedback.js"></script>
 </head>
 <body>
   <a class="skip" href="#cycle">Skip to the growth cycle</a>
@@ -81,6 +83,14 @@
           <h2 id="care-title" data-fill="care-title"><!--fill:care-title--></h2>
         </header>
         <ul class="factors" data-fill="care"><!--fill:care--></ul>
+      </div>
+    </section>
+
+    <section class="section" id="shop" aria-labelledby="shop-title">
+      <div class="container">
+        <header class="section-head reveal"><h2 id="shop-title" data-fill="shop-title"><!--fill:shop-title--></h2></header>
+        <ul class="shop" data-fill="shop"><!--fill:shop--></ul>
+        <p class="note" data-fill="shop-note"><!--fill:shop-note--></p>
       </div>
     </section>
 
@@ -189,6 +199,13 @@
             <p role="cell">Shedding 50 to 100 hairs a day is normal.<sup><a href="#src-2" aria-label="Source 2">2</a></sup></p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="feedback" aria-labelledby="fb-title">
+      <div class="container sources-grid">
+        <div><h2 id="fb-title" class="sources-title">Did we get your hair right?</h2><p>If a fact is wrong, or your hair does something this page misses, say so.</p></div>
+        <div data-feedback="Follicle"></div>
       </div>
     </section>
 

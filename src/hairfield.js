@@ -206,7 +206,13 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
   let scrollEase = 0;
   const pointer = { x: 0, z: 0, tx: 0, tz: 0, vx: 0, vz: 0, active: false, seen: false, amt: 0 };
 
+  // A finger that is scrolling should not comb the hair. Wait a moment: if the page starts to scroll, the browser cancels the touch.
+  let pressed = 0;
   function onPointer(e) {
+    if (e.pointerType === 'touch' && e.type === 'pointerdown') { clearTimeout(pressed); pressed = setTimeout(() => part(e), 130); return; }
+    part(e);
+  }
+  function part(e) {
     const rect = renderer.domElement.getBoundingClientRect();
     if (e.target.closest && e.target.closest('.nav, .search-results')) return;
     ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
@@ -218,7 +224,7 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
     pointer.tz = hit.z;
     pointer.active = true;
   }
-  function onLeave() { pointer.active = false; pointer.seen = false; lookTarget.set(0, 0); }
+  function onLeave() { clearTimeout(pressed); pointer.active = false; pointer.seen = false; lookTarget.set(0, 0); }
 
   if (!reducedMotion) {
     eventTarget.addEventListener('pointermove', onPointer, { passive: true });
@@ -227,10 +233,14 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
     eventTarget.addEventListener('pointercancel', onLeave);
   }
 
+  let lastW = 0, lastH = 0;
   function fit() {
     const w = container.clientWidth;
     const h = container.clientHeight;
     if (!w || !h) return;
+    // the phone's address bar sliding in and out is not a real resize
+    if (small && w === lastW && Math.abs(h - lastH) < 180) return;
+    lastW = w; lastH = h;
     renderer.setSize(w, h, false);
     const aspect = w / h;
     camera.aspect = aspect;
@@ -293,7 +303,7 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
     look.x += (lookTarget.x - look.x) * Math.min(1, dt * 2.5);
     look.y += (lookTarget.y - look.y) * Math.min(1, dt * 2.5);
     // As the page scrolls, the camera glides forward and lower over the field.
-    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const max = document.documentElement.scrollHeight - (lastH || window.innerHeight);
     const prog = max > 0 ? Math.min(1, window.scrollY / max) : 0;
     scrollEase += (prog - scrollEase) * Math.min(1, dt * 3);
     camera.position.set(camBase.x + look.x * 0.45, camBase.y + look.y * 0.2 - scrollEase * 1.4, camBase.z - scrollEase * 3.2);

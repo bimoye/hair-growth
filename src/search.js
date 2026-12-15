@@ -22,6 +22,7 @@ function buildIndex() {
   if (rate) add('Growth rate', clean(rate.querySelector('h2')), `${clean(rate.querySelector('.rate-figure'))}. ${clean(rate.querySelector('.rate-text p'))}`, rate);
   document.querySelectorAll('.strand').forEach((el) => add('Hair types', el.getAttribute('aria-label').replace('Type ', ''), el.dataset.text, el));
   document.querySelectorAll('.factors li').forEach((el) => add('Care for this type', clean(el.querySelector('h3')), clean(el.querySelector('p')), el));
+  document.querySelectorAll('.shop li').forEach((el) => add('Worth having', clean(el.querySelector('h3')), clean(el.querySelector('p')), el));
   document.querySelectorAll('.loss').forEach((el) => add('Hair loss', clean(el.querySelector('h3')), `${el.querySelector('.tag')?.textContent || ''}. ${clean(el.querySelector('dd'))}`, el));
   document.querySelectorAll('.myth:not(.myth--head)').forEach((el) => {
     const [myth, fact] = el.querySelectorAll('p');
