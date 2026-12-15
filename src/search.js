@@ -12,6 +12,7 @@ function clean(node) {
 
 function buildIndex() {
   const items = [];
+  // Below: every section of the page, then all 12 types from the chart.
   const add = (section, title, text, el) => { if (el && title) items.push({ section, title, text, el, hay: `${title} ${text}`.toLowerCase(), t: title.toLowerCase() }); };
 
   document.querySelectorAll('.lane').forEach((el) => {
@@ -19,7 +20,8 @@ function buildIndex() {
   });
   const rate = document.querySelector('.rate');
   if (rate) add('Growth rate', clean(rate.querySelector('h2')), `${clean(rate.querySelector('.rate-figure'))}. ${clean(rate.querySelector('.rate-text p'))}`, rate);
-  document.querySelectorAll('.factors li').forEach((el) => add('What changes growth', clean(el.querySelector('h3')), clean(el.querySelector('p')), el));
+  document.querySelectorAll('.strand').forEach((el) => add('Hair types', el.getAttribute('aria-label').replace('Type ', ''), el.dataset.text, el));
+  document.querySelectorAll('.factors li').forEach((el) => add('Care for this type', clean(el.querySelector('h3')), clean(el.querySelector('p')), el));
   document.querySelectorAll('.loss').forEach((el) => add('Hair loss', clean(el.querySelector('h3')), `${el.querySelector('.tag')?.textContent || ''}. ${clean(el.querySelector('dd'))}`, el));
   document.querySelectorAll('.myth:not(.myth--head)').forEach((el) => {
     const [myth, fact] = el.querySelectorAll('p');
@@ -32,7 +34,7 @@ function buildIndex() {
 }
 
 // A few plain-language words people search with, mapped to the words the page uses.
-const ALIASES = { bald: 'loss', balding: 'loss', thinning: 'loss', falling: 'shedding', fall: 'shedding', speed: 'grow', faster: 'grow', fast: 'grow', rest: 'telogen', growing: 'anagen', vitamins: 'vitamins', diet: 'food', patchy: 'areata', patches: 'areata' };
+const ALIASES = { bald: 'loss', balding: 'loss', thinning: 'loss', falling: 'shedding', fall: 'shedding', speed: 'grow', faster: 'grow', fast: 'grow', rest: 'telogen', growing: 'anagen', vitamins: 'vitamins', diet: 'food', patchy: 'areata', patches: 'areata', kinky: 'coily', coils: 'coily', curls: 'curly', waves: 'wavy', afro: 'coily', shampoo: 'wash', dry: 'dry' };
 
 function search(index, query) {
   const tokens = query.toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean);
@@ -79,7 +81,8 @@ export function initSearch({ scrollTo }) {
   if (!form || !input || !panel) return;
   form.hidden = false;
 
-  const index = buildIndex();
+  let index = buildIndex();
+  document.addEventListener('hairtype', () => { index = buildIndex(); results = []; close(); });
   let results = [];
   let active = -1;
 
@@ -117,7 +120,7 @@ export function initSearch({ scrollTo }) {
     if (!q) { close(); return; }
     results = search(index, q);
     if (!results.length) {
-      panel.innerHTML = `<p class="search-empty">Nothing matches “${esc(q)}”. Try anagen, shedding or shaving.</p>`;
+      panel.innerHTML = `<p class="search-empty">Nothing matches “${esc(q)}”. Try 4C, frizz or shedding.</p>`;
     } else {
       panel.innerHTML = results.map((r, i) => `
         <button type="button" class="result" role="option" id="result-${i}" aria-selected="false" data-i="${i}">
@@ -136,6 +139,7 @@ export function initSearch({ scrollTo }) {
     if (!r) return;
     close();
     input.blur();
+    if (r.el.dataset.type) r.el.click(); // picking a type from search also switches to it
     scrollTo(r.el);
     r.el.classList.remove('is-found');
     void r.el.offsetWidth; // restart the flash if it is the same row again

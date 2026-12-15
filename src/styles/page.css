@@ -1,5 +1,5 @@
 /* Hallmark · shape: Marquee Hero · genre: atmospheric · theme: Refract (deal 1/3, seed educational-one-page-about-hair-2a1e·1fd72b71·2026-12-03·r0) · job: learn (closest: subscribe→read) · draw: 47db10
- * hero: Poster over a page-wide field (by request: the field is the whole page's background) · nav: floating pill · footer: letter close · imagery: none (the generated hair field is the light) · signature: a full-screen field of blue follicles that parts and glows under the pointer, then springs back · refract: water→field/pool
+ * hero: Poster over a page-wide field (by request: the field is the whole page's background) · nav: floating pill · footer: letter close · imagery: none (the generated hair field is the light) · signature: a full-screen field of hair in any of 12 types, 1A to 4C, that parts under the pointer; picking a type changes the hair, the colour and the facts · refract: water→field/pool
  * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, an explainer has no argument to win; led every claim with its source and showed where sources disagree */
 /* waive 27: reduced-motion fallback removed at the owner's request ("turn reduced motion off, I want max effects"); one flag in main.js restores it */
@@ -12,38 +12,41 @@
    The page runs dark over it, so the theme's tokens are re-pointed to night values. */
 :root {
   color-scheme: dark;
-  --field-ground: #0b1a3d;
-  --field-floor: #0a1736;
-  --field-hair: #2f62cc;
-  --field-root: #091637;
-  --field-shade: #08122c;
-  --field-sky: #a9cbff;
-  --field-key: #eaf2ff;
-  --field-tip: #5fc8ff;
-  --field-hot: #8fe3ff;
-  --color-on-field: oklch(97.5% 0.012 240);
-  --color-on-field-2: oklch(84% 0.04 235);
-  --scrim: oklch(12% 0.05 262);
+  /* One hue drives the whole page. main.js sets --h from the hair type; every lightness stays put, so contrast does too. */
+  --h: 262;
+  --field-ground: oklch(23% 0.07 var(--h));
+  --field-floor: oklch(21.5% 0.065 var(--h));
+  --field-hair: oklch(56% 0.15 var(--h));
+  --field-root: oklch(22% 0.07 var(--h));
+  --field-shade: oklch(19% 0.05 var(--h));
+  --field-sky: oklch(85% 0.07 var(--h));
+  --field-key: oklch(96% 0.02 var(--h));
+  --field-tip: oklch(78% 0.13 calc(var(--h) - 22));
+  --field-hot: oklch(88% 0.1 calc(var(--h) - 28));
+  --color-on-field: oklch(97.5% 0.012 var(--h));
+  --color-on-field-2: oklch(84% 0.04 var(--h));
+  --scrim: oklch(12% 0.045 var(--h));
   --nav-h: 64px;
+  --section-gap-s: 88px;
 
-  --color-paper: oklch(14% 0.05 262);
-  --color-paper-2: oklch(19% 0.06 260 / 0.55);
-  --color-paper-3: oklch(28% 0.05 255);
-  --color-ink: oklch(97% 0.01 240);
-  --color-ink-2: oklch(86% 0.03 238);
-  --color-muted: oklch(74% 0.04 238);
+  --color-paper: oklch(14% 0.05 var(--h));
+  --color-paper-2: oklch(19% 0.06 var(--h) / 0.55);
+  --color-paper-3: oklch(28% 0.05 var(--h));
+  --color-ink: oklch(97% 0.01 var(--h));
+  --color-ink-2: oklch(86% 0.03 var(--h));
+  --color-muted: oklch(74% 0.04 var(--h));
   --color-rule: oklch(100% 0 0 / 0.13);
   --color-rule-2: oklch(100% 0 0 / 0.07);
-  --color-accent: oklch(74% 0.12 228);
-  --color-accent-hi: oklch(81% 0.11 222);
-  --color-accent-ink: oklch(17% 0.05 262);
-  --color-accent-soft: oklch(74% 0.12 228 / 0.16);
-  --color-focus: oklch(82% 0.13 222);
-  --color-light: oklch(20% 0.05 262);
-  --color-shade: oklch(30% 0.06 255);
+  --color-accent: oklch(74% 0.12 calc(var(--h) - 22));
+  --color-accent-hi: oklch(81% 0.11 calc(var(--h) - 22));
+  --color-accent-ink: oklch(17% 0.05 var(--h));
+  --color-accent-soft: oklch(74% 0.12 calc(var(--h) - 22) / 0.16);
+  --color-focus: oklch(82% 0.13 calc(var(--h) - 22));
+  --color-light: oklch(20% 0.05 var(--h));
+  --color-shade: oklch(30% 0.06 var(--h));
   --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.1), inset 0 0 0 1px oklch(100% 0 0 / 0.09);
-  --shadow-card: 0 24px 60px -28px oklch(4% 0.04 262 / 0.8), 0 2px 6px -2px oklch(4% 0.04 262 / 0.4);
-  --shadow-cast: 0 40px 90px -30px oklch(4% 0.04 262 / 0.85);
+  --shadow-card: 0 24px 60px -28px oklch(4% 0.04 var(--h) / 0.8), 0 2px 6px -2px oklch(4% 0.04 var(--h) / 0.4);
+  --shadow-cast: 0 40px 90px -30px oklch(4% 0.04 var(--h) / 0.85);
   --glass: blur(18px) saturate(150%);
 }
 body { background: var(--field-ground); }
@@ -150,7 +153,7 @@ sup a:active, .sources a:active, .colophon a:active, .wordmark:active { color: v
 .hero-content {
   position: relative; z-index: 2; height: 100%; pointer-events: none;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-xl);
-  padding-bottom: clamp(var(--space-xl), 8vh, var(--space-3xl));
+  padding-bottom: clamp(112px, 14vh, 136px);
   will-change: transform, opacity;
   transform: translate3d(0, calc(var(--hero-p, 0) * -48px), 0); opacity: calc(1 - var(--hero-p, 0) * 1.4);
 }
@@ -182,7 +185,40 @@ sup a:active, .sources a:active, .colophon a:active, .wordmark:active { color: v
 
 /* Sections */
 .section { padding-block: var(--section-gap-s); }
-.section-head { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); }
+
+/* The type chart: every strand drawn from the same shape as the 3D hair, and each one a switch. */
+.chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+.strand { display: grid; justify-items: center; gap: var(--space-sm); width: 100%; min-height: 44px; padding: var(--space-md) 0 var(--space-sm); border: 0; border-radius: var(--radius-inner); background: transparent; color: var(--color-ink-2); font-weight: 500; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.strand svg { width: 100%; height: 132px; }
+.strand path, .loader path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.strand:hover { background: var(--color-accent-soft); color: var(--color-ink); }
+.strand:active { transform: translateY(1px); }
+.strand[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
+.profile { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); margin-top: var(--space-xl); padding-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.profile h3 { font-size: var(--text-section); line-height: 1.08; }
+.profile-text { display: grid; gap: var(--space-md); color: var(--color-ink-2); font-size: var(--text-lg); }
+
+/* The dock: switch types from anywhere on the page. */
+.dock { position: fixed; left: 50%; bottom: calc(var(--space-md) + env(safe-area-inset-bottom)); z-index: var(--z-sticky); display: flex; gap: var(--space-xs); padding: var(--space-2xs); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-light) 78%, transparent); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); box-shadow: var(--edge-light), var(--shadow-card); transform: translateX(-50%); }
+.dock-set { display: flex; }
+.dock-set + .dock-set { padding-left: var(--space-xs); border-left: var(--rule-hair) solid var(--color-rule); }
+.dock button { min-width: 44px; min-height: 44px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.dock button:hover { background: var(--color-accent-soft); color: var(--color-ink); }
+.dock button:active { background: var(--color-shade); }
+.dock button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
+.dock b { display: none; font-weight: 500; }
+.dock button:focus-visible, .strand:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; transition: none; }
+
+/* The loading screen: the next type's strand draws itself while its hair is built behind. */
+.loader { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; align-content: center; justify-items: center; gap: var(--space-lg); background: oklch(23% 0.07 var(--next-h, var(--h))); color: oklch(84% 0.13 calc(var(--next-h, var(--h)) - 15)); opacity: 0; transition: opacity 360ms var(--ease-in-out); }
+.loader.is-on { opacity: 1; }
+.loader svg { width: 120px; height: 240px; }
+.loader path { stroke-width: 4.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.loader.is-on path { animation: draw 900ms var(--ease-in-out) 120ms forwards; }
+.loader p { color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-2xl); letter-spacing: var(--tracking-display); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.section-head { display: grid; gap: var(--space-md); margin-bottom: var(--space-xl); }
 .section-head .lead { color: var(--color-muted); }
 sup { font-size: 0.68em; line-height: 0; margin-left: 1px; }
 sup a { color: var(--color-accent); text-decoration: none; padding: 0 1px; border-radius: 3px; }
@@ -192,7 +228,7 @@ sup a:hover { text-decoration: underline; }
 .lanes { list-style: none; margin: 0; padding: 0; border-top: var(--rule-hair) solid var(--color-rule); }
 .lane {
   display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 13rem); gap: var(--gap-columns);
-  align-items: baseline; padding-block: var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule);
+  align-items: baseline; padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 .lane-time { font-size: var(--text-md); color: var(--color-muted); }
 .lane-time .figure { font-family: var(--font-display); font-weight: 300; font-size: var(--text-display-s); letter-spacing: var(--tracking-display); color: var(--color-ink); margin-right: var(--space-xs); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -217,7 +253,7 @@ sup a:hover { text-decoration: underline; }
 .rate-text p { color: var(--color-ink-2); font-size: var(--text-lg); line-height: 1.55; }
 
 /* Factors */
-.factors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); }
+.factors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
 .factors li { display: grid; gap: var(--space-xs); align-content: start; padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
 .factors p { color: var(--color-ink-2); }
 
@@ -237,20 +273,20 @@ sup a:hover { text-decoration: underline; }
 .myth--head p:first-child, .myth--head p:last-child { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; color: var(--color-muted); }
 
 /* Sources and the disclaimer */
-.sources-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: start; }
+.sources-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-2xl); align-items: start; }
 .clear { background: color-mix(in oklab, var(--color-light) 60%, transparent); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); border-radius: var(--radius-card); box-shadow: var(--edge-light), var(--shadow-card); }
 .disclaimer { display: grid; gap: var(--space-md); padding: var(--space-xl); }
 .disclaimer h2 { font-size: var(--text-2xl); }
 .disclaimer p { color: var(--color-ink-2); }
 .sources-title { font-size: var(--text-2xl); margin-bottom: var(--space-lg); }
-.sources { margin: 0; padding-left: var(--space-lg); display: grid; gap: var(--space-sm); color: var(--color-ink-2); font-size: var(--text-sm); }
-.sources li { padding-left: var(--space-2xs); scroll-margin-top: calc(var(--nav-h) + var(--space-2xl)); }
+.sources { margin: 0; padding-left: var(--space-lg); columns: 2; column-gap: var(--space-xl); color: var(--color-ink-2); font-size: var(--text-sm); }
+.sources li { break-inside: avoid; margin-bottom: var(--space-sm); padding-left: var(--space-2xs); scroll-margin-top: calc(var(--nav-h) + var(--space-2xl)); }
 .sources li:target { color: var(--color-ink); }
 .sources a { color: var(--color-accent); }
 .sources a:hover { color: var(--color-accent-hi); }
 
 /* Footer: a letter close. */
-.footer { padding-block: var(--space-3xl) var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.footer { padding-block: var(--space-3xl) 112px; border-top: var(--rule-hair) solid var(--color-rule); }
 .footer-inner { display: grid; gap: var(--space-2xl); }
 .signoff { font-family: var(--font-display); font-size: var(--text-2xl); letter-spacing: var(--tracking-display); line-height: 1.2; max-width: 32ch; color: var(--color-ink); }
 .colophon { display: flex; justify-content: space-between; gap: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
@@ -262,14 +298,18 @@ sup a:hover { text-decoration: underline; }
 .js-reveal .reveal:not(.is-in) { opacity: 0; transform: translateY(16px); }
 
 @media (max-width: 60rem) {
-  .rate, .sources-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  :root { --section-gap-s: 72px; }
+  .rate, .sources-grid, .profile { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .profile { gap: var(--space-md); }
+  .chart { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .lane { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
   .lane-share { justify-self: start; }
   .factors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nav-links li:nth-child(n + 3) { display: none; }
 }
 @media (max-width: 40rem) {
-  :root { --nav-h: 56px; }
+  :root { --nav-h: 56px; --section-gap-s: 56px; }
+  .sources { columns: 1; }
   .nav { padding-left: var(--space-md); }
   .hero-content { grid-template-columns: minmax(0, 1fr); align-content: end; gap: var(--space-lg); }
   .field-hint { justify-self: start; text-align: left; }
@@ -279,6 +319,8 @@ sup a:hover { text-decoration: underline; }
   .search { max-width: none; }
   .search-kbd { display: none; }
   .factors, .loss, .myth { grid-template-columns: minmax(0, 1fr); }
+  .strand { padding-top: var(--space-sm); gap: var(--space-2xs); } .strand svg { height: 92px; }
+  .dock button { padding: 0; } .dock span { display: none; } .dock b { display: inline; }
   .loss, .myth { gap: var(--space-xs); }
   .myth--head { display: none; }
   .colophon { flex-direction: column; }

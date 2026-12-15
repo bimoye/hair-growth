@@ -1,13 +1,23 @@
 import {
-  ACESFilmicToneMapping, CapsuleGeometry, Color, DirectionalLight, Fog, HemisphereLight,
+  ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight,
   InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera,
   Plane, PlaneGeometry, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { TYPES } from './types.js';
+import { strandGeometry } from './hairshape.js';
 
 // Colours come from CSS tokens so the page and the field share one palette.
-const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// They are written in OKLCH, which three.js cannot read, so a one-pixel canvas turns them into RGB.
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+function token(name) {
+  pixel.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
+  return `rgb(${r}, ${g}, ${b})`;
+}
 
-export function createHairField(container, { reducedMotion = false, eventTarget = container } = {}) {
+export function createHairField(container, { reducedMotion = false, eventTarget = container, type: first = '1a' } = {}) {
   const small = window.matchMedia('(max-width: 40rem)').matches;
 
   let renderer;
@@ -33,7 +43,8 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
   const camLook = new Vector3();
 
   // Soft light: a blue sky dome over a navy floor, a gentle key, a cool rim from behind.
-  scene.add(new HemisphereLight(new Color(token('--field-sky')), new Color(token('--field-shade')), 0.7));
+  const sky = new HemisphereLight(new Color(token('--field-sky')), new Color(token('--field-shade')), 0.8);
+  scene.add(sky);
   const key = new DirectionalLight(new Color(token('--field-key')), 1.15);
   key.position.set(-4, 7, 5);
   scene.add(key);
@@ -48,25 +59,11 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
-  // Thick follicles, a little longer than stubby: a smooth capsule, base at y = 0.
-  const radius = 0.1;
-  const length = 0.62;
-  const height = length + radius * 2;
-  const geometry = new CapsuleGeometry(radius, length, 5, small ? 10 : 14);
-  geometry.translate(0, height / 2, 0);
-
-  const spacing = small ? 0.3 : 0.27;
-  const width = small ? 12 : 26;
-  const depth = small ? 16 : 17;
-  const cols = Math.floor(width / spacing);
-  const rows = Math.floor(depth / spacing);
-  const count = cols * rows;
-
-  const baseX = new Float32Array(count);
-  const baseZ = new Float32Array(count);
-  const bend = new Float32Array(count * 2);
-  const vel = new Float32Array(count * 2);
-  const tint = new Float32Array(count);
+  // Everything below changes with the hair type: the strand itself, how many there are and where they stand.
+  let type = TYPES[first];
+  let height = type.len;
+  let count = 0;
+  let baseX, baseZ, bend, vel, rest, bendAttr, mesh;
 
   const material = new MeshStandardMaterial({
     color: new Color(token('--field-hair')),
@@ -77,6 +74,7 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
     uTime: { value: 0 },
     uSway: { value: reducedMotion ? 0 : 1 },
     uHeight: { value: height },
+    uGrow: { value: 0 },
     uRoot: { value: new Color(token('--field-root')) },
     uTip: { value: new Color(token('--field-tip')) },
     uHot: { value: new Color(token('--field-hot')) },
@@ -92,6 +90,7 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
         uniform float uTime;
         uniform float uSway;
         uniform float uHeight;
+        uniform float uGrow;
         varying float vH;
         varying float vTint;
         varying vec2 vIp;`)
@@ -99,14 +98,20 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
         float h = clamp(position.y / uHeight, 0.0, 1.0);
         float k = h * h;
         vec2 ip = instanceMatrix[3].xz;
+        // Strands rise out of the scalp in a ripple from the front when a type loads.
+        float g = smoothstep(0.0, 1.0, clamp(uGrow * 1.7 - (6.0 - ip.y) * 0.04, 0.0, 1.0));
+        transformed *= vec3(mix(0.4, 1.0, g), g, mix(0.4, 1.0, g));
         // A slow wave rolls across the field, with a little per-follicle drift.
         float wave = sin(uTime * 0.9 - (ip.x * 0.35 + ip.y * 0.55));
         vec2 sway = uSway * vec2(
           0.07 * wave + 0.025 * sin(uTime * 1.7 + ip.x * 2.1),
           0.05 * wave + 0.025 * cos(uTime * 1.3 + ip.y * 1.9));
         vec2 b = aBend + sway;
-        transformed.xz += b * k * uHeight;
-        transformed.y -= dot(b, b) * k * uHeight * 0.45;
+        // Each strand is turned a random way round, so undo that turn before bending.
+        vec2 ax = normalize(instanceMatrix[0].xz);
+        vec2 az = normalize(instanceMatrix[2].xz);
+        transformed.xz += vec2(dot(ax, b), dot(az, b)) * k * uHeight * g;
+        transformed.y -= dot(b, b) * k * uHeight * 0.45 * g;
         vH = h;
         vTint = aTint;
         vIp = ip;`);
@@ -133,38 +138,70 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
         totalEmissiveRadiance += uHot * near * (0.12 + 0.55 * tip + 0.3 * fres);`);
   };
 
-  const mesh = new InstancedMesh(geometry, material, count);
-  const m = new Matrix4();
-  let i = 0;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++, i++) {
-      const x = (c - cols / 2) * spacing + (Math.random() - 0.5) * spacing * 0.6 + (r % 2) * spacing * 0.5;
-      const z = (r - rows / 2) * spacing + (Math.random() - 0.5) * spacing * 0.6 - 2.5;
-      const s = 0.85 + Math.random() * 0.3;
-      const sy = 0.75 + Math.random() * 0.5;
-      m.makeScale(s, sy, s).setPosition(x, 0, z);
-      mesh.setMatrixAt(i, m);
-      baseX[i] = x;
-      baseZ[i] = z;
-      tint[i] = 0.8 + Math.random() * 0.35;
-      bend[i * 2] = (Math.random() - 0.5) * 0.1;
-      bend[i * 2 + 1] = (Math.random() - 0.5) * 0.1;
+  function plant() {
+    if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.dispose(); }
+    const geometry = strandGeometry(type, small);
+    const spacing = type.gap * (small ? 1.12 : 1);
+    const cols = Math.floor((small ? 10 : 24) / spacing);
+    const rows = Math.floor((small ? 14 : 15) / spacing);
+    count = cols * rows;
+    baseX = new Float32Array(count);
+    baseZ = new Float32Array(count);
+    bend = new Float32Array(count * 2);
+    vel = new Float32Array(count * 2);
+    const tint = new Float32Array(count);
+    mesh = new InstancedMesh(geometry, material, count);
+    const m = new Matrix4();
+    const turn = new Matrix4();
+    let i = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++, i++) {
+        const x = (c - cols / 2) * spacing + (Math.random() - 0.5) * spacing * 0.8 + (r % 2) * spacing * 0.5;
+        const z = (r - rows / 2) * spacing + (Math.random() - 0.5) * spacing * 0.8 - 2.5;
+        const w = 0.85 + Math.random() * 0.3;
+        // Waves mostly share a direction, as they do on a head. Curls and coils face every way.
+        turn.makeRotationY(type.kind === 'wave' ? (Math.random() - 0.5) * 0.9 : Math.random() * Math.PI * 2);
+        m.makeScale(w, 0.78 + Math.random() * 0.44, w).premultiply(turn).setPosition(x, 0, z);
+        mesh.setMatrixAt(i, m);
+        baseX[i] = x;
+        baseZ[i] = z;
+        tint[i] = 0.75 + Math.random() * 0.45;
+        // Straight hair falls one way; coils grow outward in every direction.
+        const way = type.name === 'Coily' ? Math.random() * Math.PI * 2 : 0.6 + (Math.random() - 0.5) * 0.8;
+        bend[i * 2] = Math.cos(way) * type.lean + (Math.random() - 0.5) * 0.12;
+        bend[i * 2 + 1] = Math.sin(way) * type.lean + (Math.random() - 0.5) * 0.12;
+      }
     }
+    rest = bend.slice(); // each strand's own lean, which it settles back to
+    bendAttr = new InstancedBufferAttribute(bend, 2);
+    bendAttr.setUsage(35048); // DynamicDrawUsage
+    geometry.setAttribute('aBend', bendAttr);
+    geometry.setAttribute('aTint', new InstancedBufferAttribute(tint, 1));
+    mesh.frustumCulled = false;
+    scene.add(mesh);
   }
-  const rest = bend.slice(); // each follicle's own slight lean, which it settles back to
-  const bendAttr = new InstancedBufferAttribute(bend, 2);
-  bendAttr.setUsage(35048); // DynamicDrawUsage
-  geometry.setAttribute('aBend', bendAttr);
-  geometry.setAttribute('aTint', new InstancedBufferAttribute(tint, 1));
-  mesh.frustumCulled = false;
-  scene.add(mesh);
+
+  function paint() {
+    ground.set(token('--field-ground'));
+    scene.background.copy(ground);
+    scene.fog.color.copy(ground);
+    sky.color.set(token('--field-sky'));
+    sky.groundColor.set(token('--field-shade'));
+    key.color.set(token('--field-key'));
+    rim.color.set(token('--field-tip'));
+    floor.material.color.set(token('--field-floor'));
+    material.color.set(token('--field-hair'));
+    uniforms.uRoot.value.set(token('--field-root'));
+    uniforms.uTip.value.set(token('--field-tip'));
+    uniforms.uHot.value.set(token('--field-hot'));
+  }
 
   // Pointer, projected onto the plane at mid-follicle height.
   const raycaster = new Raycaster();
   const ndc = new Vector2();
   const look = new Vector2(); // eased pointer in screen space, for the camera drift
   const lookTarget = new Vector2();
-  const plane = new Plane(new Vector3(0, 1, 0), -height * 0.5);
+  const plane = new Plane(new Vector3(0, 1, 0), -0.4);
   const hit = new Vector3();
   let scrollEase = 0;
   const pointer = { x: 0, z: 0, tx: 0, tz: 0, vx: 0, vz: 0, active: false, seen: false, amt: 0 };
@@ -270,6 +307,7 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
   let raf = 0;
   let last = 0;
   let time = 0;
+  let grown = false;
 
   function frame(now) {
     raf = 0;
@@ -278,6 +316,7 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
     last = now;
     time += elapsed;
     uniforms.uTime.value = time;
+    if (grown && uniforms.uGrow.value < 1) uniforms.uGrow.value = Math.min(1, uniforms.uGrow.value + elapsed / 1.5);
     const steps = Math.min(6, Math.ceil(elapsed / (1 / 60)));
     for (let s = 0; s < steps; s++) step(elapsed / steps);
     render();
@@ -289,16 +328,31 @@ export function createHairField(container, { reducedMotion = false, eventTarget 
     raf = requestAnimationFrame(frame);
   }
 
+  // Swap in another hair type. It stays at the roots until grow() is called, so a loading screen can cover the work.
+  function setType(id) {
+    type = TYPES[id];
+    height = type.len;
+    uniforms.uHeight.value = height;
+    uniforms.uGrow.value = reducedMotion ? 1 : 0;
+    grown = false;
+    paint();
+    plant();
+    render();
+  }
+  function grow() { grown = true; wake(); }
+
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) wake();
   });
   io.observe(container);
   document.addEventListener('visibilitychange', wake);
+  setType(first);
+  grow();
   new ResizeObserver(fit).observe(container);
   fit();
   container.classList.add('is-live'); // the canvas fades in via @starting-style in page.css
-  if (import.meta.env.DEV) window.__hairfield = { bend, rest, pointer, count, tick: (dt) => { step(dt); render(); renderer.getContext().finish(); } };
+  if (import.meta.env.DEV) window.__hairfield = { pointer, get count() { return count; }, info: renderer.info, finish: () => { uniforms.uGrow.value = 1; grown = true; step(1 / 60); render(); } };
 
-  return { renderer };
+  return { setType, grow };
 }
