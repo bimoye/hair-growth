@@ -80,6 +80,7 @@ main, .footer { position: relative; z-index: 1; }
 }
 .nav-links a:hover { background: var(--color-accent-soft); color: var(--color-ink); }
 .nav-links a:active { background: var(--color-shade); }
+.wordmark { display: inline-flex; align-items: center; min-height: 44px; }
 .wordmark:hover { color: var(--color-accent); }
 
 /* Search: a command-style field in the nav; results drop under the pill. */
@@ -221,7 +222,7 @@ sup a:active, .sources a:active, .colophon a:active, .wordmark:active { color: v
 .section-head { display: grid; gap: var(--space-md); margin-bottom: var(--space-xl); }
 .section-head .lead { color: var(--color-muted); }
 sup { font-size: 0.68em; line-height: 0; margin-left: 1px; }
-sup a { color: var(--color-accent); text-decoration: none; padding: 0 1px; border-radius: 3px; }
+sup a { color: var(--color-accent); text-decoration: none; padding: 12px 6px; margin-inline: -2px; border-radius: 3px; }
 sup a:hover { text-decoration: underline; }
 
 /* The cycle as lanes. */
@@ -295,7 +296,7 @@ sup a:hover { text-decoration: underline; }
 .footer-inner { display: grid; gap: var(--space-2xl); }
 .signoff { font-family: var(--font-display); font-size: var(--text-2xl); letter-spacing: var(--tracking-display); line-height: 1.2; max-width: 32ch; color: var(--color-ink); }
 .colophon { display: flex; justify-content: space-between; gap: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
-.colophon a { color: var(--color-ink-2); }
+.colophon a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink-2); }
 .colophon a:hover { color: var(--color-accent); }
 
 /* One reveal: heads fade up once, visible by default. */
@@ -332,3 +333,5 @@ sup a:hover { text-decoration: underline; }
   .colophon { flex-direction: column; }
 }
 
+/* very small phones: the type switcher fits the screen */
+@media (max-width: 22rem) { .dock { gap: 2px; } .dock button { min-width: 40px; padding: 0 var(--space-2xs); } .dock-set + .dock-set { padding-left: 2px; } }
