@@ -1,6 +1,6 @@
 // Product picks. Paste an Amazon Associates ID here (it looks like follicle-20) and every link starts earning, and the
 // required disclosure appears by itself. While it is empty these are ordinary links.
-export const AMAZON_ID = '';
+export const AMAZON_ID = 'follicle05-20';
 
 // Only kinds of product the page's own sources recommend for that hair. Each one says why.
 const SHOP = {
